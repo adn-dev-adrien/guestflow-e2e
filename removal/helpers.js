@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { GUESTFLOW: ROOT } = require('../tools/checkout.cjs');
 const PORT = Number(process.env.E2E_REMOVAL_PORT || 4400);
 const WORK = process.env.REMOVAL_WORK;
 const HEALTH = { 'x-guestflow-health': 'e2e-health-secret' };

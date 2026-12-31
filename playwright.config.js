@@ -1,9 +1,10 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 const path = require('path');
-const { CLIENT_PORT, CLIENT_URL, SERVER_PORT } = require('./e2e/clientUrl');
-const { PROJECTS } = require('./e2e/projects');
-const { OUTBOX, SUPPORT_PUBLIC_KEY } = require('./e2e/fixtures/accountSecurity');
+const { CLIENT_PORT, CLIENT_URL, SERVER_PORT } = require('./clientUrl');
+const { PROJECTS } = require('./projects');
+const { OUTBOX, SUPPORT_PUBLIC_KEY } = require('./fixtures/accountSecurity');
+const { fromGuestflow } = require('./tools/checkout.cjs');
 
 // E2E configuration for the smoke suite (specs/tech/e2e-playwright-smoke-suite.md §3 + §4).
 // The suite covers ~24 user-visible flows and serves as the safety net for the upcoming
@@ -38,7 +39,7 @@ const isCI = Boolean(process.env.CI);
 const SERVER_LOG = process.env.GUESTFLOW_E2E_SERVER_LOG || path.join(__dirname, 'playwright-server.log');
 
 module.exports = defineConfig({
-  testDir: path.join(__dirname, 'e2e', 'specs'),
+  testDir: path.join(__dirname, 'specs'),
   // Per-spec timeout — the slowest specs are CRUD round-trips with multiple navigations.
   timeout: 30_000,
   expect: { timeout: 5_000 },
@@ -51,14 +52,14 @@ module.exports = defineConfig({
   // Cached admin login from globalSetup so every spec inherits an authenticated state.
   use: {
     baseURL: CLIENT_URL,
-    storageState: path.join(__dirname, 'e2e', '.auth', 'admin.json'),
+    storageState: path.join(__dirname, '.auth', 'admin.json'),
     actionTimeout: 5_000,
     navigationTimeout: 10_000,
     // `retries` is 0, so `on-first-retry` recorded nothing: the trace is kept for every failure, in CI too (specs/tech/e2e-playwright-smoke-suite.md rule 25).
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  globalSetup: require.resolve('./e2e/global-setup.js'),
+  globalSetup: require.resolve('./global-setup.js'),
   // Make the seed paths + creds visible to globalSetup + specs via `process.env`.
   metadata: {
     DB_PATH: E2E_DB_PATH,
@@ -72,7 +73,8 @@ module.exports = defineConfig({
       // sources; the production-build suite (playwright.prod.config.js) runs the packages
       // (specs/plugins/plugins-phase-4-registry.md rule 19). GUESTFLOW_DEV=1: the Vite proxy rewrites the host,
       // so the same-origin check of writes (rule 31) is off here — the production-build suite keeps it on.
-      command: 'cd server && DB_PATH="' + E2E_DB_PATH + '" GUESTFLOW_RECIPES_DIR="' + E2E_DB_PATH + '-recipes" NODE_ENV=test GUESTFLOW_PLUGINS=sources GUESTFLOW_DEV=1'
+      cwd: fromGuestflow('server'),
+      command: 'DB_PATH="' + E2E_DB_PATH + '" GUESTFLOW_RECIPES_DIR="' + E2E_DB_PATH + '-recipes" NODE_ENV=test GUESTFLOW_PLUGINS=sources GUESTFLOW_DEV=1'
         + ' GUESTFLOW_SESSION_SECRET="' + E2E_SESSION_SECRET + '"'
         + ' GUESTFLOW_ENCRYPTION_KEY="' + E2E_ENCRYPTION_KEY + '"'
         + ` PORT=${SERVER_PORT}`
@@ -104,7 +106,8 @@ module.exports = defineConfig({
       // Frontend — Vite dev server. Proxies /api/* to the backend above (client/vite.config.js).
       // `BROWSER=none` keeps it from popping a Safari window on macOS. `--strictPort` makes a
       // busy port fail loudly instead of silently serving the suite from a neighbour's app.
-      command: `cd client && BROWSER=none GUESTFLOW_API_PORT=${SERVER_PORT} npx vite --port ${CLIENT_PORT} --strictPort`,
+      cwd: fromGuestflow('client'),
+      command: `BROWSER=none GUESTFLOW_API_PORT=${SERVER_PORT} npx vite --port ${CLIENT_PORT} --strictPort`,
       url: CLIENT_URL,
       // Always start fresh — see the "DB wipe at config-eval time" comment above. Reusing a
       // server from a previous run would leave the server pointing at an unlinked inode

@@ -9,7 +9,7 @@ import { createProperty, createClient, createReservation } from '../../fixtures/
 import { CLIENT_URL, API_TIMEOUT } from '../../clientUrl.js';
 import { openParty } from '../../fixtures/ficheFolds.js';
 
-const STORAGE_STATE = path.join(process.cwd(), 'e2e', '.auth', 'admin.json');
+const STORAGE_STATE = path.join(process.cwd(), '.auth', 'admin.json');
 
 async function lodgeWithRecipe(name) {
   const property = await createProperty({ name, capacityAdults: 5 });

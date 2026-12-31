@@ -14,7 +14,7 @@ const REGISTRY_PORT = process.env.E2E_REGISTRY_PORT || '4301';
 const BASE = `http://localhost:${PORT}`;
 const REGISTRY = `http://127.0.0.1:${REGISTRY_PORT}`;
 const DB_PATH = path.join(os.tmpdir(), `gf-e2e-prod-${PORT}`, 'guestflow.db');
-const ROOT = path.join(__dirname, '..', '..');
+const { GUESTFLOW: ROOT } = require('../tools/checkout.cjs');
 const ADMIN = { email: 'e2e@guestflow.test', password: 'e2e-secret-1234' };
 const SEEDED = ['hourly-resources', 'website-booking', 'gate-access', 'online-payment', 'google-calendar',
   'accounting-export', 'sas', 'tariff-recipes', 'school-holidays', 'weather-alerts'];
@@ -49,13 +49,13 @@ module.exports = async () => {
   await publish({ id: 'google-calendar', version: next('google-calendar'), lines: ['L’agenda se synchronise après chaque réservation.'] });
   await publish({ id: 'school-holidays', version: next('school-holidays'), badHash: true });
 
-  fs.mkdirSync(path.join(ROOT, 'e2e', '.auth'), { recursive: true });
+  fs.mkdirSync(path.join(__dirname, '..', '.auth'), { recursive: true });
   const auth = await request.newContext({ baseURL: BASE });
   const login = await auth.post('/api/auth/login', { data: ADMIN });
   if (!login.ok()) throw new Error(`[prod-setup] login ${login.status()}`);
   const refresh = await auth.post('/api/plugins/refresh');
   if (!refresh.ok()) throw new Error(`[prod-setup] registry refresh ${refresh.status()}`);
-  await auth.storageState({ path: path.join(ROOT, 'e2e', '.auth', 'prod-admin.json') });
+  await auth.storageState({ path: path.join(__dirname, '..', '.auth', 'prod-admin.json') });
   await auth.dispose();
   await ctx.dispose();
 };

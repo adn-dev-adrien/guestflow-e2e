@@ -13,7 +13,7 @@ import { seedCateringOptions } from '../../fixtures/dbSeed.js';
 import { CLIENT_URL, API_TIMEOUT } from '../../clientUrl.js';
 import { FAR_YEAR } from '../../fixtures/farYear.js';
 
-const STORAGE_STATE = path.join(process.cwd(), 'e2e', '.auth', 'admin.json');
+const STORAGE_STATE = path.join(process.cwd(), '.auth', 'admin.json');
 
 /**
  * Attach the breakfast option to a property. `seedCateringOptions` links the catalogue articles, but

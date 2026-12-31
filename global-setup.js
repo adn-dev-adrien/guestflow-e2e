@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { CLIENT_URL, SERVER_PORT } = require('./clientUrl');
+const { GUESTFLOW, fromGuestflow } = require('./tools/checkout.cjs');
 
 const E2E_DB_PATH = process.env.GUESTFLOW_E2E_DB_PATH || '/tmp/guestflow-e2e.db';
 const E2E_ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'e2e@guestflow.test';
@@ -50,7 +51,7 @@ async function waitFor(url, label, timeoutMs = 90_000) {
 // The Studio (specs/guest-app/guest-app.md rules 47-50) is its own Vite app, built to `dist/` and served by the backend at `/studio`
 // for an admin — as in production, where the release archive carries it. The Studio specs (e2e/specs/studio/) need that build, and
 // a build left over from an older checkout would test an older Studio: it is made afresh, every run (a second or two).
-const STUDIO_DIR = path.join(__dirname, '..', 'server', 'src', 'plugins', 'guest-app', 'apps', 'studio');
+const STUDIO_DIR = fromGuestflow('server', 'src', 'plugins', 'guest-app', 'apps', 'studio');
 
 function buildStudio() {
   const build = spawnSync('npx', ['vite', 'build'], { cwd: STUDIO_DIR, encoding: 'utf8' });
@@ -83,7 +84,7 @@ module.exports = async () => {
       E2E_RECEPTION_PASSWORD,
     },
     encoding: 'utf8',
-    cwd: path.join(__dirname, '..'),
+    cwd: GUESTFLOW,
   });
   if (seed.status !== 0) {
     throw new Error(`[global-setup] seed-e2e.js failed (exit ${seed.status})\nstdout: ${seed.stdout}\nstderr: ${seed.stderr}`);

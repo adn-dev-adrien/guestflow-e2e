@@ -10,7 +10,7 @@ import { setPublicUrl, markIcalImported, setPlatformPayout } from '../../fixture
 import { CLIENT_URL, SERVER_PORT, API_TIMEOUT } from '../../clientUrl.js';
 import { FAR_YEAR } from '../../fixtures/farYear.js';
 
-const { PAGE_6300000001, replaceOnce } = require('../../../server/src/plugins/booking-intake/tests/fixtures.js');
+const { PAGE_6300000001, replaceOnce } = require('../../fixtures/booking-page.js');
 
 const START = `${FAR_YEAR}-10-05`;
 const END = `${FAR_YEAR}-10-07`;

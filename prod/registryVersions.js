@@ -4,7 +4,7 @@
 // test registry publishes above it (specs/plugins/plugins-phase-4-registry.md rules 10, 13, 22).
 const path = require('path');
 
-const MANIFESTS = path.join(__dirname, '..', '..', 'server', 'src', 'plugins');
+const MANIFESTS = require('../tools/checkout.cjs').fromGuestflow('server', 'src', 'plugins');
 
 function bundled(id) {
   return require(path.join(MANIFESTS, id, 'manifest.json')).version;

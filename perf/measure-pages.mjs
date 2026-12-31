@@ -3,7 +3,7 @@
  * Page-load measurement (specs/tech/inte-performance.md rule 6). A tool, not a gate: the numbers depend on
  * the machine.
  *
- *   GUESTFLOW_PERF_PASSWORD=... node e2e/perf/measure-pages.mjs <base-url> [--cpu 4] [--runs 3] [--width 1400] [route ...]
+ *   GUESTFLOW_PERF_PASSWORD=... node perf/measure-pages.mjs <base-url> [--cpu 4] [--runs 3] [--width 1400] [route ...]
  *
  * Logs in (GUESTFLOW_PERF_EMAIL, default claude-test@guestflow.local; GUESTFLOW_PERF_PASSWORD
  * required) then, for each route, loads it from scratch `--runs` times and prints, as JSON, the median
@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(path.join(ROOT, 'package.json'))('@playwright/test');
 
 const DEFAULT_ROUTES = ['/', '/emails', '/settings/plateformes', '/settings/emails/textes', '/planning?vue=occupation'];

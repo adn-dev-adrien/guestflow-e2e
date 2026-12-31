@@ -16,7 +16,7 @@ const isCI = Boolean(process.env.CI);
 
 module.exports = {
   ...base,
-  testDir: path.join(__dirname, 'e2e', 'bare'),
+  testDir: path.join(__dirname, 'bare'),
   reporter: isCI
     ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-bare' }]]
     : [['list'], ['html', { open: 'on-failure', outputFolder: 'playwright-report-bare' }]],

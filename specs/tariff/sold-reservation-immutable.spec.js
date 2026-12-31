@@ -11,13 +11,15 @@
 // only a real save through the real API proves the whole.
 import { test, expect, request as pwRequest } from '@playwright/test';
 import path from 'path';
-import Database from 'better-sqlite3';
+import { fromGuestflow } from '../../tools/checkout.cjs';
 import { createProperty, createClient, createReservation } from '../../fixtures/apiSeed.js';
 // The core seeds no catalogue (specs/plugins/plugins-phase-p-productisation.md rule 12): the spec brings one.
 import { seedCateringOptions } from '../../fixtures/dbSeed.js';
 import { CLIENT_URL, API_TIMEOUT } from '../../clientUrl.js';
 
-const STORAGE_STATE = path.join(process.cwd(), 'e2e', '.auth', 'admin.json');
+const Database = require(fromGuestflow('server/node_modules/better-sqlite3'));
+
+const STORAGE_STATE = path.join(process.cwd(), '.auth', 'admin.json');
 const DB_PATH = process.env.GUESTFLOW_E2E_DB_PATH || '/tmp/guestflow-e2e.db';
 const RECIPE_ID = 'aventura-lodge-2026';
 

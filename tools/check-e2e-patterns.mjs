@@ -2,7 +2,7 @@
 /**
  * Patterns an E2E test may not use (specs/tech/test-suite-diet.md rule 9).
  *
- *   node scripts/check-e2e-patterns.mjs        # exit 1, with file:line and the pattern, when a tracked e2e/**\/*.js holds one
+ *   node tools/check-e2e-patterns.mjs        # exit 1, with file:line and the pattern, when a tracked test file holds one
  *
  * A sleep, a wheel gesture, a measured box or computed style, a literal count of ten or more, and a screenshot written outside
  * `test-results/` are what the suite's flakes and its 2026-12-21 Monday red were made of: the test waits for the runner's speed,
@@ -14,8 +14,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-/** The suite and what it imports; `e2e/perf/` measures pages on purpose and is not a test. */
-const SCOPE = /^e2e\/(?:specs|fixtures|bare|prod)\/.+\.[cm]?js$/;
+/** The suite and what it imports; `perf/` measures pages on purpose and is not a test. */
+const SCOPE = /^(?:specs|fixtures|bare|prod)\/.+\.[cm]?js$/;
 
 const SIMPLE = [
   ['waitForTimeout', /\bwaitForTimeout\(/g],
@@ -43,7 +43,7 @@ export function findRefusedPatterns(source, file = '<source>') {
 }
 
 export function main() {
-  const files = execFileSync('git', ['ls-files', '-z', 'e2e'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => f && SCOPE.test(f) && fs.existsSync(path.join(ROOT, f)));
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => f && SCOPE.test(f) && fs.existsSync(path.join(ROOT, f)));
   const found = files.flatMap((f) => findRefusedPatterns(fs.readFileSync(path.join(ROOT, f), 'utf8'), f));
   if (!found.length) { console.log(`e2e patterns: ${files.length} E2E files read, none uses a refused pattern.`); return 0; }
   console.error(`Un test E2E utilise un motif refusé (test-suite-diet rule 9) :\n  ${found.map((h) => `${h.file}:${h.line}  ${h.pattern}`).join('\n  ')}\n${found.length} occurrence(s).`);

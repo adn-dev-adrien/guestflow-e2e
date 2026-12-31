@@ -13,7 +13,7 @@ const http = require('http');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { GUESTFLOW: ROOT } = require('../tools/checkout.cjs');
 const PORT = Number(process.env.E2E_REMOVAL_PORT || 4400);
 const WORK = process.env.REMOVAL_WORK;
 if (!WORK) throw new Error('REMOVAL_WORK (the cell directory holding removal.db) is required');

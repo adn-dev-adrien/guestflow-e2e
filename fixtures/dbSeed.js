@@ -9,7 +9,7 @@
 // across processes, so direct INSERTs are immediately visible on the next API read. WAL is
 // auto-flushed.
 
-const Database = require('better-sqlite3');
+const Database = require(require('../tools/checkout.cjs').fromGuestflow('server/node_modules/better-sqlite3'));
 
 const DB_PATH = process.env.GUESTFLOW_E2E_DB_PATH || '/tmp/guestflow-e2e.db';
 
@@ -220,7 +220,7 @@ function setClientEmailLanguage(clientId, lang) {
  * Solio's database holds. Idempotent per article.
  */
 function seedCateringOptions(propertyId) {
-  const CATERING = require('../../server/src/tests/fixtures/productisation/solio-catering.json');
+  const CATERING = require('./solio-catering.json');
   return withDb((db) => {
     for (const o of CATERING) {
       let row = db.prepare('SELECT id FROM options WHERE seedKey = ?').get(o.seedKey);

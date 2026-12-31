@@ -7,25 +7,28 @@ const path = require('path');
 
 const PORT = process.env.E2E_REMOVAL_PORT || '4400';
 const isCI = Boolean(process.env.CI);
+// Each matrix job writes its report, traces and session file in its own work folder (specs/tech/e2e-repository.md rule 5).
+const OUT = process.env.REMOVAL_WORK || __dirname;
 
 module.exports = defineConfig({
-  testDir: path.join(__dirname, 'e2e', 'removal'),
+  testDir: path.join(__dirname, 'removal'),
+  outputDir: path.join(OUT, 'test-results'),
   timeout: 240_000,
   expect: { timeout: 10_000 },
   retries: 0,
   workers: 1,
-  reporter: isCI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-removal' }]] : [['list']],
+  reporter: isCI ? [['list'], ['html', { open: 'never', outputFolder: path.join(OUT, 'playwright-report-removal') }]] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    storageState: path.join(__dirname, 'e2e', '.auth', `removal-admin-${PORT}.json`),
+    storageState: path.join(OUT, '.auth', `removal-admin-${PORT}.json`),
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  globalSetup: require.resolve('./e2e/removal/global-setup.js'),
+  globalSetup: require.resolve('./removal/global-setup.js'),
   webServer: {
-    command: 'node e2e/removal/serve.js',
+    command: 'node removal/serve.js',
     url: `http://127.0.0.1:${PORT}/api/version`,
     reuseExistingServer: false,
     timeout: 120_000,

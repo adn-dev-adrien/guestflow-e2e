@@ -9,7 +9,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { money } = require('./money');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { GUESTFLOW: ROOT } = require('../tools/checkout.cjs');
 const WORK = process.env.REMOVAL_WORK;
 const PORT = Number(process.env.SNAPSHOT_PORT || 4480);
 const BASE = `http://127.0.0.1:${PORT}`;

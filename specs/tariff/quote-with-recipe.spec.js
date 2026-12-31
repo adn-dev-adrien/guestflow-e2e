@@ -13,7 +13,7 @@ import path from 'path';
 import { createProperty, createClient, createReservation } from '../../fixtures/apiSeed.js';
 import { CLIENT_URL, API_TIMEOUT } from '../../clientUrl.js';
 
-const STORAGE_STATE = path.join(process.cwd(), 'e2e', '.auth', 'admin.json');
+const STORAGE_STATE = path.join(process.cwd(), '.auth', 'admin.json');
 const RECIPE_ID = 'aventura-lodge-2026';
 
 // ONE request context for the whole file. Creating one per call cost enough, next to a

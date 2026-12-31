@@ -8,7 +8,7 @@ import { createProperty } from '../../fixtures/apiSeed.js';
 import { seedCateringOptions } from '../../fixtures/dbSeed.js';
 import { CLIENT_URL, API_TIMEOUT } from '../../clientUrl.js';
 
-const STORAGE_STATE = path.join(process.cwd(), 'e2e', '.auth', 'admin.json');
+const STORAGE_STATE = path.join(process.cwd(), '.auth', 'admin.json');
 
 async function createOption(data) {
   const ctx = await pwRequest.newContext({ baseURL: CLIENT_URL, storageState: STORAGE_STATE, timeout: API_TIMEOUT });

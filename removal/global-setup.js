@@ -8,7 +8,7 @@ const PORT = process.env.E2E_REMOVAL_PORT || '4400';
 const ADMIN = { email: 'e2e@guestflow.test', password: 'e2e-secret-1234' };
 
 module.exports = async () => {
-  const dir = path.join(__dirname, '..', '.auth');
+  const dir = path.join(process.env.REMOVAL_WORK || path.join(__dirname, '..'), '.auth');
   fs.mkdirSync(dir, { recursive: true });
   const ctx = await request.newContext({ baseURL: `http://localhost:${PORT}` });
   const login = await ctx.post('/api/auth/login', { data: ADMIN });

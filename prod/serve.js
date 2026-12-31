@@ -20,7 +20,7 @@ const http = require('http');
 const crypto = require('crypto');
 const { spawn, execFileSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const { GUESTFLOW: ROOT } = require('../tools/checkout.cjs');
 const PORT = Number(process.env.E2E_PROD_PORT || 4300);
 const REGISTRY_PORT = Number(process.env.E2E_REGISTRY_PORT || 4301);
 // A fresh data directory per run: the database, the packages installed from the registry, plugin-data.
