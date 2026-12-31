@@ -24,6 +24,9 @@ On demand nothing is published. `release` refuses uncommitted or unpushed work h
 jobs of the last run, when the checkout's SHA is unchanged and the fix holds test files alone. `--no-matrix` is for an urgent
 fix. Once a GuestFlow release is published, tag the commit that proved it `guestflow-vX.Y.Z`.
 
+The configs share one session file and one report folder: one Playwright run at a time per clone (on the Mac, through
+`verify-lock.sh`); a second one runs from a git worktree with its own ports and database.
+
 Ports and database: `E2E_CLIENT_PORT`, `E2E_SERVER_PORT`, `E2E_PROD_PORT`, `E2E_REGISTRY_PORT`, `GUESTFLOW_E2E_DB_PATH`.
 
 ## Rules of the tests

@@ -5,6 +5,7 @@ const path = require('path');
 
 const E2E_ROOT = path.resolve(__dirname, '..');
 const flag = process.argv.indexOf('--guestflow');
+if (process.argv.some((a) => a.startsWith('--guestflow=')) || (flag > -1 && !process.argv[flag + 1])) throw new Error('usage: --guestflow <folder>');
 const GUESTFLOW = path.resolve((flag > -1 && process.argv[flag + 1]) || process.env.GUESTFLOW_DIR || path.join(E2E_ROOT, '..', 'guestFlow'));
 process.env.GUESTFLOW_DIR = GUESTFLOW;
 const fromGuestflow = (...parts) => path.join(GUESTFLOW, ...parts);

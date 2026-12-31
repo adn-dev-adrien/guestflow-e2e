@@ -28,7 +28,7 @@ export async function checkoutRefusals(dir, { nodeVersion = process.version } = 
 export function repositoryRefusals(dir) {
   const out = [];
   if (git(dir, 'status', '--porcelain').stdout.trim()) out.push('guestflow-e2e has uncommitted work');
-  const fetched = git(dir, 'fetch', '--quiet', '--tags', 'origin');
+  const fetched = git(dir, 'fetch', '--quiet', '--prune', '--tags', 'origin');
   if (fetched.status !== 0) out.push(`guestflow-e2e: git fetch origin failed (${fetched.stderr.trim()})`);
   else if (!git(dir, 'branch', '-r', '--contains', 'HEAD').stdout.trim()) out.push('guestflow-e2e has unpushed work: HEAD is on no branch of origin');
   return out;

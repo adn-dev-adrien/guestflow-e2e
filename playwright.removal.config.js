@@ -16,6 +16,8 @@ module.exports = defineConfig({
   timeout: 240_000,
   expect: { timeout: 10_000 },
   retries: 0,
+  // A `test.only` left behind would make a green proof of one test.
+  forbidOnly: isCI,
   workers: 1,
   reporter: isCI ? [['list'], ['html', { open: 'never', outputFolder: path.join(OUT, 'playwright-report-removal') }]] : [['list']],
   use: {

@@ -229,11 +229,32 @@ export function redoJobs(queue, record, { guestflow, fixFiles }) {
   if (record.guestflow !== guestflow) throw new Error(`--redo: the recorded run judged ${record.guestflow.slice(0, 9)}, the checkout is at ${guestflow.slice(0, 9)} — run the whole matrix`);
   const other = fixFiles.filter((f) => !isTestPath(f));
   if (!fixFiles.length || other.length) throw new Error(`--redo only after a fix that holds test files alone: ${fixFiles.length ? `${other.slice(0, 5).join(', ')} is not one` : 'the fix changes nothing'} — run the whole matrix`);
+  if (!record.red.length && fixFiles.some((f) => f.startsWith('removal/'))) throw new Error('--redo: the last run was green and the fix changes the removal tests — run the whole matrix');
   return queue.filter((j) => record.red.includes(j.name));
 }
 
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
 const readRecord = () => { try { return JSON.parse(fs.readFileSync(RECORD_FILE, 'utf8')); } catch { return null; } };
+const isDirty = (dir) => git(dir, 'status', '--porcelain') !== '';
+
+/** The files this repository changed since `commit`, a deleted one included. */
+export const changedSince = (dir, commit) => git(dir, 'diff', '--name-only', '--no-renames', commit, 'HEAD').split('\n').filter(Boolean);
+
+/** `queue` cut for `--redo`; throws the reason when the whole matrix must run. */
+function redoQueue(queue) {
+  if (isDirty(E2E_ROOT)) throw new Error('--redo: commit the fix first');
+  const record = readRecord();
+  return redoJobs(queue, record, { guestflow: git(GUESTFLOW, 'rev-parse', 'HEAD'), fixFiles: record ? changedSince(E2E_ROOT, record.e2e) : [] });
+}
+
+/** What the release asks before its hour of tests: may `--redo` run, may `--no-matrix` leave the matrix out? → the reasons not to. */
+export function matrixRefusals({ redo = false, noMatrix = false }) {
+  if (redo) {
+    try { redoQueue(planJobs(GUESTFLOW)); } catch (e) { return [e.message]; }
+  }
+  const record = noMatrix ? readRecord() : null;
+  return record?.red.length && record.guestflow === git(GUESTFLOW, 'rev-parse', 'HEAD') ? [`--no-matrix: the matrix is red on this commit (${record.red.join(', ')})`] : [];
+}
 
 const portIsFree = (port) => new Promise((resolve) => {
   const probe = net.createServer();
@@ -323,7 +344,7 @@ export function runJob(job, { folder, script, timeoutMs = JOB_TIMEOUT_MS, runnin
   });
 }
 
-/** Rule 36 — everything, `jobs` at a time. → `{ code, jobs }`: the exit code and the size of the matrix; `refused` when nothing ran. */
+/** Rule 36 — everything, `jobs` at a time. → `{ code, jobs, ran }`: the exit code, the size of the matrix, the jobs run; `refused` when nothing ran. */
 export async function all({ redo = false } = {}) {
   const refused = await checkoutRefusals(GUESTFLOW);
   if (refused.length) {
@@ -332,6 +353,7 @@ export async function all({ redo = false } = {}) {
   }
   const sha = git(GUESTFLOW, 'rev-parse', 'HEAD');
   const e2eSha = git(E2E_ROOT, 'rev-parse', 'HEAD');
+  const startedDirty = isDirty(E2E_ROOT);
   const concurrency = Math.max(1, Number(flag('--jobs', '3')) || 3);
   const folder = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'gf-removal-all-'));
   const fullSuite = args.includes('--full-suite');
@@ -339,10 +361,7 @@ export async function all({ redo = false } = {}) {
   const total = queue.length;
   if (redo) {
     try {
-      if (git(E2E_ROOT, 'status', '--porcelain')) throw new Error('--redo: commit the fix first');
-      const record = readRecord();
-      const fixFiles = record ? git(E2E_ROOT, 'diff', '--name-only', '--no-renames', record.e2e, 'HEAD').split('\n').filter(Boolean) : [];
-      queue = redoJobs(queue, record, { guestflow: sha, fixFiles });
+      queue = redoQueue(queue);
     } catch (e) {
       console.error(`removal:all refused: ${e.message}`);
       return { code: 1, refused: true };
@@ -382,8 +401,11 @@ export async function all({ redo = false } = {}) {
   console.log(`\nremoval:all ${red.length ? `RED — ${red.length} of ${done.length} jobs failed` : `green — ${done.length} jobs`} in ${minutes} min`);
   console.log(`logs: ${folder}`);
   // What `--redo` reads. A `--full-suite` run is a comparison, not a verdict: it records nothing.
-  if (!fullSuite) fs.writeFileSync(RECORD_FILE, `${JSON.stringify({ guestflow: sha, e2e: e2eSha, red: red.map((r) => r.job.name) }, null, 2)}\n`);
-  return { code: red.length ? 1 : 0, jobs: total };
+  // Neither does a run of code no commit holds, or that changed on the way: its verdict names nothing.
+  const steady = !startedDirty && [[E2E_ROOT, e2eSha], [GUESTFLOW, sha]].every(([dir, at]) => !isDirty(dir) && git(dir, 'rev-parse', 'HEAD') === at);
+  if (!fullSuite && !steady) fs.rmSync(RECORD_FILE, { force: true });
+  else if (!fullSuite) fs.writeFileSync(RECORD_FILE, `${JSON.stringify({ guestflow: sha, e2e: e2eSha, red: red.map((r) => r.job.name) }, null, 2)}\n`);
+  return { code: red.length ? 1 : 0, jobs: total, ran: done.length };
 }
 
 const invokedPath = () => { try { return fs.realpathSync(process.argv[1]); } catch { return null; } };
