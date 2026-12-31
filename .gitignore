@@ -1,0 +1,10 @@
+node_modules/
+.auth/
+test-results/
+playwright-report/
+playwright-report-bare/
+playwright-report-prod/
+playwright-report-removal/
+playwright-server*.log
+.last-run.json
+.matrix-run.json
